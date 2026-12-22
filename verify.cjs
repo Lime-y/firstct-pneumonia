@@ -23,3 +23,18 @@ missing[7] = null;
 assert.equal(ctx.perturb(missing), null);
 assert.ok(Number.isFinite(ctx.score(missing, false)));
 console.log('PASS | synthetic example | SpO2 97%, 98%, 99% -> 24.7%, 14.4%, 6.5%');
+
+// Study panel is descriptive and does not change the example.
+const study = vm.runInContext(html.match(/const observed=(\[[\s\S]*?\]);/)[1],ctx);
+assert.match(html,/Lobar pneumonia on first chest CT/);
+assert.match(html,/大叶性肺炎/);
+assert.ok(html.includes("connect-src 'none'"));
+assert.equal(study.length,2);
+for (const [i,d] of study.entries()) {
+  assert.deepEqual([d.cut,d.n,d.cases,d.cross,d.lowInScope,d.exited],
+    [[5,172,6,129,87,59],[10,301,18,163,171,83]][i]);
+  assert.equal(pct(d.cases/d.n),['3.5','6.0'][i]);
+  assert.equal(pct((145-d.cases)/145),['95.9','87.6'][i]);
+  assert.equal(pct(ctx.score(demo,false)), '14.4');
+}
+console.log('PASS | external validation summaries | 5% and 10%');
